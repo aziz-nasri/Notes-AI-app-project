@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Usage: ./scripts/create-state-bucket.sh <bucket-name> [region]
 # Safe to re-run: it re-applies the settings to an existing bucket you own.
 set -euo pipefail
 
