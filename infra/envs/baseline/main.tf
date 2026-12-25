@@ -30,3 +30,19 @@ module "network" {
   name                       = "notes-ai-app-baseline"
   enable_interface_endpoints = false
 }
+
+
+data "aws_iam_policy" "boundary" {
+  name = "gha-notes-ai-boundary"
+}
+
+module "security" {
+  source = "../../modules/security"
+
+  name                       = "notes-ai-app-baseline"
+  environment                = "baseline"
+  vpc_id                     = module.network.vpc_id
+  endpoint_security_group_id = module.network.endpoint_security_group_id
+  s3_prefix_list_id          = module.network.s3_prefix_list_id
+  permissions_boundary_arn   = data.aws_iam_policy.boundary.arn
+}
