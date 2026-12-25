@@ -49,7 +49,7 @@ data "aws_iam_policy_document" "plan_state" {
   statement {
     actions = ["s3:PutObject", "s3:DeleteObject"]
     resources = [
-      "${data.aws_s3_bucket.state.arn}/dev/*.tflock",
+      "${data.aws_s3_bucket.state.arn}/baseline/*.tflock",
       "${data.aws_s3_bucket.state.arn}/ephemeral/*.tflock",
     ]
   }
