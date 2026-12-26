@@ -91,7 +91,7 @@ data "aws_iam_policy_document" "apply" {
     actions   = ["kms:Put*", "kms:Update*", "kms:Disable*", "kms:DeleteAlias", "kms:ScheduleKeyDeletion", "kms:CreateGrant", "kms:TagResource", "kms:UntagResource"]
     resources = [aws_kms_key.artifacts.arn]
   }
-  
+
   statement {
     sid       = "CloudFrontIsGlobal"
     actions   = ["cloudfront:*"]
