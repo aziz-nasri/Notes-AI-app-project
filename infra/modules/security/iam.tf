@@ -49,7 +49,7 @@ data "aws_iam_policy_document" "app" {
   statement {
     sid       = "ReadArtifacts"
     actions   = ["s3:GetObject"]
-    resources = ["arn:aws:s3:::${var.name}-artifacts/*"]
+    resources = ["arn:aws:s3:::${var.name}-artifacts-${local.account}/*"]
   }
 
   statement {
