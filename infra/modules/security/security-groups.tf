@@ -32,6 +32,16 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
   to_port                      = var.app_port
 }
 
+# app -> ALB (temporary until cloudfront is availabe)
+resource "aws_vpc_security_group_egress_rule" "app_to_alb" {
+  security_group_id            = aws_security_group.this["app"].id
+  description                  = "app to ALB"
+  referenced_security_group_id = aws_security_group.this["alb"].id
+  ip_protocol                  = "tcp"
+  from_port                    = 80
+  to_port                      = 80
+}
+
 resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
   security_group_id            = aws_security_group.this["app"].id
   description                  = "From ALB"
