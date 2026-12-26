@@ -28,3 +28,13 @@ variable "db_instance_class" {
   description = "RDS instance class"
   default     = "db.t4g.micro"
 }
+
+variable "publisher_arns" {
+  type        = list(string)
+  description = "The only IAM users or roles allowed to upload artifacts"
+
+  validation {
+    condition     = length(var.publisher_arns) > 0
+    error_message = "At least one publisher is required."
+  }
+}
