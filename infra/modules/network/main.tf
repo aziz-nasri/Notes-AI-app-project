@@ -70,3 +70,12 @@ resource "aws_route_table_association" "this" {
   subnet_id      = aws_subnet.this[each.key].id
   route_table_id = aws_route_table.this[each.value.tier].id
 }
+
+resource "aws_flow_log" "this" {
+  vpc_id               = aws_vpc.this.id
+  traffic_type         = "ALL"
+  log_destination_type = "s3"
+  log_destination      = "${var.flow_log_bucket_arn}/vpc-flow-logs/"
+
+  tags = { Name = var.name }
+}

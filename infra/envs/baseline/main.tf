@@ -29,6 +29,7 @@ module "network" {
 
   name                       = "notes-ai-app-baseline"
   enable_interface_endpoints = false
+  flow_log_bucket_arn        = "arn:aws:s3:::notes-ai-logs-${data.aws_caller_identity.current.account_id}"
 }
 
 
