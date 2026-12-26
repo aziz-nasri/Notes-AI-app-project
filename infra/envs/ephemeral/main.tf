@@ -54,3 +54,18 @@ module "security" {
   permissions_boundary_arn   = data.aws_iam_policy.boundary.arn
   artifacts_kms_key_arn      = data.aws_kms_alias.artifacts.target_key_arn
 }
+
+data "aws_iam_role" "apply" {
+  name = "gha-notes-ai-apply-ephemeral"
+}
+
+module "data" {
+  source = "../../modules/data"
+
+  name                  = "notes-ai-app-ephemeral"
+  environment           = "ephemeral"
+  subnet_ids            = module.network.data_subnet_ids
+  db_security_group_id  = module.security.db_security_group_id
+  artifacts_kms_key_arn = data.aws_kms_alias.artifacts.target_key_arn
+  publisher_arns        = concat([data.aws_iam_role.apply.arn], var.extra_publisher_arns)
+}
