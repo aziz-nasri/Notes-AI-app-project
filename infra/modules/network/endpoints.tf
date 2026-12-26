@@ -57,3 +57,13 @@ resource "aws_vpc_endpoint" "interface" {
 
   tags = { Name = "${var.name}-${each.key}" }
 }
+
+resource "aws_vpc_endpoint" "s3" {
+  vpc_id            = aws_vpc.this.id
+  service_name      = "com.amazonaws.${data.aws_region.current.region}.s3"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids   = [aws_route_table.this["app"].id]
+  policy            = data.aws_iam_policy_document.endpoint.json
+
+  tags = { Name = "${var.name}-s3" }
+}

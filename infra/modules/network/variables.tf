@@ -14,3 +14,8 @@ variable "enable_interface_endpoints" {
   description = "Create the billed interface endpoints"
   default     = false
 }
+
+variable "flow_log_bucket_arn" {
+  type        = string
+  description = "Bucket that receives VPC flow logs"
+}

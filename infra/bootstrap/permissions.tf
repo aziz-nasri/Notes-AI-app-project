@@ -79,6 +79,20 @@ data "aws_iam_policy_document" "apply" {
   }
 
   statement {
+    sid       = "ProtectLogsKey"
+    effect    = "Deny"
+    actions   = ["kms:Put*", "kms:Update*", "kms:Disable*", "kms:DeleteAlias", "kms:ScheduleKeyDeletion", "kms:CreateGrant", "kms:TagResource", "kms:UntagResource", "kms:Decrypt"]
+    resources = [aws_kms_key.logs.arn]
+  }
+
+  statement {
+    sid       = "ProtectArtifactsKey"
+    effect    = "Deny"
+    actions   = ["kms:Put*", "kms:Update*", "kms:Disable*", "kms:DeleteAlias", "kms:ScheduleKeyDeletion", "kms:CreateGrant", "kms:TagResource", "kms:UntagResource"]
+    resources = [aws_kms_key.artifacts.arn]
+  }
+
+  statement {
     sid       = "CloudFrontIsGlobal"
     actions   = ["cloudfront:*"]
     resources = ["*"]
