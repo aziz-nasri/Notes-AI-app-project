@@ -37,6 +37,10 @@ data "aws_iam_policy" "boundary" {
   name = "gha-notes-ai-boundary"
 }
 
+data "aws_kms_alias" "artifacts" {
+  name = "alias/notes-ai-artifacts"
+}
+
 module "security" {
   source = "../../modules/security"
 
@@ -46,4 +50,5 @@ module "security" {
   endpoint_security_group_id = module.network.endpoint_security_group_id
   s3_prefix_list_id          = module.network.s3_prefix_list_id
   permissions_boundary_arn   = data.aws_iam_policy.boundary.arn
+  artifacts_kms_key_arn      = data.aws_kms_alias.artifacts.target_key_arn
 }

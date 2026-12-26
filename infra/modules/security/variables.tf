@@ -57,3 +57,8 @@ variable "bedrock_regions" {
   description = "Destination Regions of the inference profile"
   default     = ["eu-central-1", "eu-north-1", "eu-west-1", "eu-west-3"]
 }
+
+variable "artifacts_kms_key_arn" {
+  type        = string
+  description = "KMS key of the artifact bucket"
+}
