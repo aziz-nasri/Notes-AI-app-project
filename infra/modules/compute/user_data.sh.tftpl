@@ -1,0 +1,42 @@
+#!/bin/bash
+set -euo pipefail
+
+id notes >/dev/null 2>&1 || useradd --system --no-create-home --shell /sbin/nologin notes
+
+# Code stays root-owned, so the app can't modify itself.
+mkdir -p /opt/notes
+aws s3 cp "s3://${bucket}/${key}" /tmp/app.tar.gz --region "${region}"
+tar -xzf /tmp/app.tar.gz -C /opt/notes --no-same-owner
+chmod 755 /opt/notes/bin/start.sh
+
+cat > /etc/notes.env <<ENV
+APP_PORT=${app_port}
+AWS_REGION=${region}
+PARAM_PREFIX=/notes-ai/${environment}
+AI_PROVIDER=${ai_provider}
+ENV
+
+cat > /etc/systemd/system/notes.service <<'UNIT'
+[Unit]
+Description=Notes AI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=notes
+WorkingDirectory=/opt/notes
+EnvironmentFile=/etc/notes.env
+ExecStart=/opt/notes/bin/start.sh
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now notes
