@@ -1,1 +1,1 @@
-extra_publisher_arns = ""
+extra_publisher_arns = [""]

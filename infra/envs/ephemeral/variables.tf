@@ -1,3 +1,3 @@
 variable "extra_publisher_arns" {
-  type = "string"
+  type = list(string)
 }
