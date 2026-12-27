@@ -69,3 +69,25 @@ module "data" {
   artifacts_kms_key_arn = data.aws_kms_alias.artifacts.target_key_arn
   publisher_arns        = concat([data.aws_iam_role.apply.arn], var.extra_publisher_arns)
 }
+
+variable "app_bundle_key" {
+  type        = string
+  description = "Bundle to run. Leave null until one is uploaded."
+  default     = null
+}
+
+module "compute" {
+  source = "../../modules/compute"
+  count  = var.app_bundle_key == null ? 0 : 1
+
+  name                  = "notes-ai-app-ephemeral"
+  environment           = "ephemeral"
+  subnet_ids            = module.network.app_subnet_ids
+  security_group_id     = module.security.app_security_group_id
+  instance_profile_name = module.security.instance_profile_name
+  artifacts_bucket      = module.data.artifacts_bucket
+  bundle_key            = var.app_bundle_key
+
+  # Endpoints, permissions, artifact bucket and database must exist before boot.
+  depends_on = [module.network, module.security, module.data]
+}
