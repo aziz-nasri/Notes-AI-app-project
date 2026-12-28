@@ -91,3 +91,26 @@ module "compute" {
   # Endpoints, permissions, artifact bucket and database must exist before boot.
   depends_on = [module.network, module.security, module.data]
 }
+
+variable "enable_cloudfront" {
+  type        = bool
+  description = "Off until AWS account verification is resolved"
+  default     = false
+}
+
+module "edge" {
+  source = "../../modules/edge"
+
+  name                  = "notes-ai-app-ephemeral"
+  environment           = "ephemeral"
+  vpc_id                = module.network.vpc_id
+  alb_subnet_ids        = module.network.alb_subnet_ids
+  alb_security_group_id = module.security.alb_security_group_id
+  app_security_group_id = module.security.app_security_group_id
+  enable_cloudfront     = var.enable_cloudfront
+}
+
+output "edge" {
+  description = "Values needed to reach and test the app"
+  value       = module.edge
+}
