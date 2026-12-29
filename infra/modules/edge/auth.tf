@@ -33,6 +33,12 @@ locals {
 data "http" "jwks" {
   url = "${local.issuer}/.well-known/jwks.json"
 
+  retry {
+    attempts     = 5
+    min_delay_ms = 1000
+    max_delay_ms = 5000
+  }
+
   lifecycle {
     postcondition {
       condition     = self.status_code == 200
