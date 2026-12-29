@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Loading state while fetching /api/config -->
+  <div id="boot-view" class="centered-shell">
+    <div class="auth-card">
+      <p class="muted">Loading application…</p>
+    </div>
+  </div>
+
+  <!-- Authentication View -->
+  <main id="auth-view" class="centered-shell" hidden>
+    <div class="auth-card">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1>Notes</h1>
+      </div>
+      <p class="subtitle">Sign in to manage your notes and use AI summaries.</p>
+
+      <div id="auth-tabs" class="tabs" role="tablist">
+        <button type="button" id="tab-signin" class="tab active" role="tab" aria-selected="true">Sign in</button>
+        <button type="button" id="tab-signup" class="tab" role="tab" aria-selected="false">Create account</button>
+      </div>
+
+      <div id="auth-banner" class="banner" role="alert" hidden></div>
+
+      <!-- Sign in form -->
+      <form id="signin-form" class="stack" autocomplete="on">
+        <label class="field">
+          <span>Email</span>
+          <input id="signin-email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="signin-password" type="password" autocomplete="current-password" required placeholder="••••••••">
+        </label>
+        <button type="submit" id="signin-submit" class="btn btn-primary">Sign in</button>
+      </form>
+
+      <!-- Sign up form -->
+      <form id="signup-form" class="stack" hidden autocomplete="on">
+        <label class="field">
+          <span>Email</span>
+          <input id="signup-email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="signup-password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters">
+        </label>
+        <button type="submit" id="signup-submit" class="btn btn-primary">Create account</button>
+      </form>
+
+      <!-- Confirm email form -->
+      <form id="confirm-form" class="stack" hidden autocomplete="one-time-code">
+        <p class="small-note">Enter the verification code sent to your email address.</p>
+        <label class="field">
+          <span>Email</span>
+          <input id="confirm-email" type="email" required>
+        </label>
+        <label class="field">
+          <span>Verification code</span>
+          <input id="confirm-code" type="text" inputmode="numeric" autocomplete="one-time-code" required placeholder="123456">
+        </label>
+        <button type="submit" id="confirm-submit" class="btn btn-primary">Verify email</button>
+        <div class="inline-actions">
+          <button type="button" id="resend-code-btn" class="btn btn-ghost">Resend code</button>
+          <button type="button" id="back-to-signin-btn" class="btn btn-ghost">Back to sign in</button>
+        </div>
+      </form>
+
+      <!-- New password required challenge form -->
+      <form id="new-password-form" class="stack" hidden autocomplete="new-password">
+        <p class="small-note">You need to set a new password before signing in.</p>
+        <label class="field">
+          <span>New password</span>
+          <input id="new-password-input" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter new password">
+        </label>
+        <button type="submit" id="new-password-submit" class="btn btn-primary">Update password</button>
+        <button type="button" id="cancel-challenge-btn" class="btn btn-ghost">Cancel</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Main Workspace View -->
+  <div id="app-view" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1>Notes</h1>
+      </div>
+      <div class="topbar-actions">
+        <span id="user-label" class="user-label"></span>
+        <button type="button" id="signout-btn" class="btn btn-secondary btn-sm">Sign out</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Sidebar: note list -->
+      <aside class="sidebar" aria-label="Your notes">
+        <div class="sidebar-header">
+          <button type="button" id="new-note-btn" class="btn btn-primary full-width">+ New note</button>
+          <input id="search-input" type="search" class="search-input" placeholder="Filter notes…" aria-label="Filter notes">
+        </div>
+        <div id="notes-list" class="notes-list"></div>
+        <p id="notes-empty" class="sidebar-empty" hidden>No notes yet. Create your first note.</p>
+      </aside>
+
+      <!-- Main editor & AI panel -->
+      <main class="editor-area">
+        <div id="app-banner" class="banner" role="alert" hidden></div>
+
+        <section id="empty-state" class="empty-state">
+          <h2>Select a note or start a new one</h2>
+          <p class="muted">All notes are saved privately to your account.</p>
+          <button type="button" id="empty-new-note-btn" class="btn btn-primary">Create a note</button>
+        </section>
+
+        <section id="editor-panel" class="editor-panel" hidden>
+          <form id="note-form" class="note-form">
+            <div class="editor-meta">
+              <span id="note-status" class="status-text">Unsaved new note</span>
+              <span id="note-updated" class="muted"></span>
+            </div>
+
+            <label class="field">
+              <span class="field-row">
+                <span>Title</span>
+                <span id="title-counter" class="counter">0 / 200</span>
+              </span>
+              <input id="note-title" type="text" maxlength="200" required placeholder="Note title">
+            </label>
+
+            <label class="field field-grow">
+              <span class="field-row">
+                <span>Body</span>
+                <span id="body-counter" class="counter">0 / 10000</span>
+              </span>
+              <textarea id="note-body" maxlength="10000" placeholder="Write your note here…"></textarea>
+            </label>
+
+            <div class="editor-actions">
+              <button type="submit" id="save-note-btn" class="btn btn-primary">Save note</button>
+              <button type="button" id="delete-note-btn" class="btn btn-danger" hidden>Delete</button>
+            </div>
+          </form>
+
+          <!-- AI Assistant Card (only for saved notes) -->
+          <section id="ai-panel" class="ai-panel" hidden>
+            <div class="ai-header">
+              <div>
+                <h3>AI Assistant</h3>
+                <p class="small-note">Summarize or ask questions about the saved version of this note.</p>
+              </div>
+              <button type="button" id="summarize-btn" class="btn btn-secondary">Summarize</button>
+            </div>
+
+            <form id="ask-form" class="ask-form">
+              <input
+                id="ask-input"
+                type="text"
+                maxlength="500"
+                required
+                placeholder="Ask a question about this note…"
+                aria-label="Question about this note"
+              >
+              <button type="submit" id="ask-btn" class="btn btn-primary">Ask</button>
+            </form>
+            <div class="ask-meta">
+              <span id="unsaved-ai-hint" class="small-note warning-text" hidden>Save your latest edits so the AI sees them.</span>
+              <span id="question-counter" class="counter">0 / 500</span>
+            </div>
+
+            <div id="ai-output" class="ai-output" hidden>
+              <div class="ai-output-header">
+                <span id="ai-output-label" class="ai-label">Response</span>
+                <button type="button" id="ai-clear-btn" class="btn btn-ghost btn-xs">Clear</button>
+              </div>
+              <p id="ai-output-text" class="ai-text"></p>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
