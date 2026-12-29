@@ -67,7 +67,7 @@ data "aws_iam_policy_document" "apply" {
     sid = "RegionalServices"
     actions = [
       "ec2:*", "elasticloadbalancing:*", "autoscaling:*", "rds:*",
-      "logs:*", "cloudwatch:*", "ssm:*", "secretsmanager:*", "kms:*",
+      "logs:*", "cloudwatch:*", "ssm:*", "secretsmanager:*", "kms:*", "cognito-idp:*",
     ]
     resources = ["*"]
 
