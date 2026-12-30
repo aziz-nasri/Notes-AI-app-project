@@ -38,5 +38,13 @@ PrivateTmp=true
 WantedBy=multi-user.target
 UNIT
 
+# Add a systemd drop-in to fix home access and client cert path
+mkdir -p /etc/systemd/system/notes.service.d
+tee /etc/systemd/system/notes.service.d/override.conf >/dev/null <<'EOF'
+[Service]
+ProtectHome=no
+Environment="PGSSLMODE=require"
+EOF
+
 systemctl daemon-reload
 systemctl enable --now notes
