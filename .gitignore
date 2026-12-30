@@ -8,3 +8,6 @@
 !**/example.tfvars
 !**/*.example.tfvars
 !**/*.example.tfvars.json
+
+app/build
+app/dist

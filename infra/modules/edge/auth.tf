@@ -1,11 +1,12 @@
 data "aws_region" "current" {}
 
 resource "aws_cognito_user_pool" "this" {
-  name                = var.name
-  username_attributes = ["email"]
+  name                     = var.name
+  username_attributes      = ["email"]
+  auto_verified_attributes = ["email"]
 
   admin_create_user_config {
-    allow_admin_create_user_only = true
+    allow_admin_create_user_only = false
   }
 
   password_policy {
@@ -32,6 +33,12 @@ locals {
 # Fetched by Terraform the app has no internet egress
 data "http" "jwks" {
   url = "${local.issuer}/.well-known/jwks.json"
+
+  retry {
+    attempts     = 5
+    min_delay_ms = 1000
+    max_delay_ms = 5000
+  }
 
   lifecycle {
     postcondition {
