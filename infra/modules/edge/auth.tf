@@ -1,8 +1,8 @@
 data "aws_region" "current" {}
 
 resource "aws_cognito_user_pool" "this" {
-  name                = var.name
-  username_attributes = ["email"]
+  name                     = var.name
+  username_attributes      = ["email"]
   auto_verified_attributes = ["email"]
 
   admin_create_user_config {

@@ -87,9 +87,9 @@ module "compute" {
   security_group_id     = module.security.app_security_group_id
   instance_profile_name = module.security.instance_profile_name
   artifacts_bucket      = module.data.artifacts_bucket
-  
-  bundle_key            = var.app_bundle_key
-  target_group_arns     = [ module.edge.target_group_arn ]
+
+  bundle_key        = var.app_bundle_key
+  target_group_arns = [module.edge.target_group_arn]
 
   # Endpoints, permissions, artifact bucket and database must exist before boot.
   depends_on = [module.network, module.security, module.data]
