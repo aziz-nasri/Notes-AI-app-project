@@ -16,8 +16,6 @@ terraform {
   }
 }
 
-data "aws_caller_identity" "current" {}
-
 provider "aws" {
   region = "eu-west-1"
 
@@ -26,31 +24,20 @@ provider "aws" {
   }
 }
 
-module "network" {
-  source = "../../modules/network"
+module "stack" {
+  source = "../../modules/stack"
 
-  name                       = "notes-ai-app-baseline"
-  enable_interface_endpoints = false
-  flow_log_bucket_arn        = "arn:aws:s3:::notes-ai-logs-${data.aws_caller_identity.current.account_id}"
+  environment = "baseline"
+  full_stack  = false # turn on only for a drift test window
 }
 
-
-data "aws_iam_policy" "boundary" {
-  name = "gha-notes-ai-boundary"
+# Keep existing resources after the refactor.
+moved {
+  from = module.network
+  to   = module.stack.module.network
 }
 
-data "aws_kms_alias" "artifacts" {
-  name = "alias/notes-ai-artifacts"
-}
-
-module "security" {
-  source = "../../modules/security"
-
-  name                       = "notes-ai-app-baseline"
-  environment                = "baseline"
-  vpc_id                     = module.network.vpc_id
-  endpoint_security_group_id = module.network.endpoint_security_group_id
-  s3_prefix_list_id          = module.network.s3_prefix_list_id
-  permissions_boundary_arn   = data.aws_iam_policy.boundary.arn
-  artifacts_kms_key_arn      = data.aws_kms_alias.artifacts.target_key_arn
+moved {
+  from = module.security
+  to   = module.stack.module.security
 }
