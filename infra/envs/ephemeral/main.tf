@@ -30,10 +30,10 @@ variable "app_bundle_key" {
   default     = null
 }
 
-variable "ai_provider" {
-  type        = string
-  description = "mock until Bedrock is available"
-  default     = "mock"
+variable "enable_bedrock" {
+  type        = bool
+  description = "Off until AWS account verification is resolved"
+  default     = false
 }
 
 variable "enable_cloudfront" {
@@ -54,7 +54,7 @@ module "stack" {
   environment          = "ephemeral"
   full_stack           = true
   app_bundle_key       = var.app_bundle_key
-  ai_provider          = var.ai_provider
+  enable_bedrock       = var.enable_bedrock
   enable_cloudfront    = var.enable_cloudfront
   extra_publisher_arns = var.extra_publisher_arns
 }

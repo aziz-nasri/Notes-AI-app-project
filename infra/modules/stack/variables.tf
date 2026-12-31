@@ -15,10 +15,10 @@ variable "app_bundle_key" {
   default     = null
 }
 
-variable "ai_provider" {
-  type        = string
-  description = "mock until Bedrock is available"
-  default     = "mock"
+variable "enable_bedrock" {
+  type        = bool
+  description = "Off until AWS account verification is resolved"
+  default     = false
 }
 
 variable "enable_cloudfront" {

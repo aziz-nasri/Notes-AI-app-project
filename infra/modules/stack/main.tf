@@ -62,6 +62,18 @@ module "edge" {
   enable_cloudfront     = var.enable_cloudfront
 }
 
+module "ai_endpoints" {
+  source = "../ai-endpoint"
+  count  = var.full_stack && var.enable_bedrock ? 1 : 0
+
+  name              = local.name
+  vpc_id            = module.network.vpc_id
+  subnet_ids        = module.network.app_subnet_ids
+  security_group_id = module.network.endpoint_security_group_id
+  app_role_arn      = module.security.app_role_arn
+  model_arns        = module.security.bedrock_arns
+}
+
 module "compute" {
   source = "../compute"
   count  = var.full_stack && var.app_bundle_key != null ? 1 : 0
@@ -73,9 +85,9 @@ module "compute" {
   instance_profile_name = module.security.instance_profile_name
   artifacts_bucket      = module.data[0].artifacts_bucket
   bundle_key            = var.app_bundle_key
-  ai_provider           = var.ai_provider
+  ai_provider           = var.enable_bedrock ? "bedrock" : "mock"
   target_group_arns     = [module.edge[0].target_group_arn]
 
   # Endpoints, permissions, database and keys must exist before boot.
-  depends_on = [module.network, module.security, module.data, module.edge]
+  depends_on = [module.network, module.security, module.data, module.edge, module.ai_endpoints]
 }
