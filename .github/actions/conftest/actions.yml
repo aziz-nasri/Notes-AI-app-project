@@ -1,0 +1,18 @@
+name: conftest
+description: Install Conftest and check a Terraform plan
+inputs:
+  plan_json:
+    description: Path to the plan in JSON
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP"
+        curl -fsSLO https://github.com/open-policy-agent/conftest/releases/download/v0.70.0/conftest_0.70.0_Linux_x86_64.tar.gz
+        echo "e738506fd808f7dc9794ce8e325f89b14932891a4841fe45f1f24c4a9bb3ed96  conftest_0.70.0_Linux_x86_64.tar.gz" | sha256sum -c -
+        tar -xzf conftest_0.70.0_Linux_x86_64.tar.gz conftest
+    - shell: bash
+      run: '"$RUNNER_TEMP/conftest" test "${{ inputs.plan_json }}" --policy policy/opa'
