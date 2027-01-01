@@ -1,0 +1,7 @@
+framework:
+  - terraform
+compact: true
+quiet: true
+download-external-modules: false
+# Add a check ID only with the reason it is an accepted risk.
+skip-check: []
